@@ -30,6 +30,7 @@
   <img class="hero" id="hero" alt="審判長"><div class="dlg" id="d4"><span class="tag">審查庭</span><span id="t4"></span></div>
   <div class="scroll" id="res"></div>
   <div id="act" hidden><button class="btn k" id="acc">接受審查結果</button><button class="btn" id="app1">我要上訴</button></div>
+  <div id="act2" hidden><button class="btn o" id="redo">修改後重新審查</button><button class="btn o" id="home">回到首頁</button></div>
 </section>
 
 <section class="scene" id="s5">
@@ -54,10 +55,10 @@
   <div id="dim"></div>
   <form id="f3" class="paper" novalidate hidden>
     <span class="hd">案件單</span>
-    <label for="name">創意名稱／點子標題</label><input id="name" maxlength="40" autocomplete="off"><div class="err"></div>
-    <label for="concept">核心概念</label><textarea id="concept" maxlength="300"></textarea><div class="err"></div>
-    <label for="purpose">目的／想解決的問題</label><textarea id="purpose" maxlength="300"></textarea><div class="err"></div>
-    <label for="execution">預計怎麼做／執行方式（選填）</label><textarea id="execution" maxlength="300"></textarea><div class="err"></div>
+    <label for="name">創意名稱／點子標題</label><input id="name" maxlength="40" autocomplete="off" placeholder="例：會說話的垃圾桶"><div class="err"></div>
+    <label for="concept">核心概念</label><textarea id="concept" maxlength="300" placeholder="例：把垃圾桶做成會用聲音回應的互動裝置，讓人丟垃圾時像在玩遊戲。請寫出「想做什麼」和「怎麼做」。"></textarea><div class="err"></div>
+    <label for="purpose">目的／想解決的問題</label><textarea id="purpose" maxlength="300" placeholder="例：讓路人願意主動做垃圾分類，減少隨手亂丟。"></textarea><div class="err"></div>
+    <label for="execution">預計怎麼做／執行方式（選填）</label><textarea id="execution" maxlength="300" placeholder="例：在街角放置感應裝置，投入垃圾時發出聲音與燈光回饋。"></textarea><div class="err"></div>
     <div class="acts"><button type="button" class="btn k" id="b3">放下案件單</button><button class="btn">送出審查</button></div>
   </form>
 </section>

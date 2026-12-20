@@ -48,20 +48,20 @@ const endTh=()=>{thTok++;sc(6).querySelectorAll('.tw').forEach(e=>e.remove());go
 E[6]=async()=>{
   const tok=++thTok,box=sc(6),cols=innerWidth>700?3:2,slots=[],used=new Set();
   box.querySelectorAll('.tw').forEach(e=>e.remove());
-  for(let r=0;r<6;r++)for(let c=0;c<cols;c++)slots.push([(c+.5)/cols*100,(r+.7)/6.4*100]);
-  const pool=THOUGHTS.slice(0,-2).sort(()=>Math.random()-.5).concat(THOUGHTS.slice(-2));
+  for(let r=0;r<6;r++)for(let c=0;c<cols;c++)slots.push([16+(c+.5)/cols*68,(r+.7)/6.4*100]);
+  const shuf=a=>[...a].sort(()=>Math.random()-.5),pool=shuf(THOUGHTS).concat(shuf(PUNCH));
   for(let i=0;i<pool.length&&tok===thTok;i++){
-    const free=slots.map((_,k)=>k).filter(k=>!used.has(k));
+    const near=k=>[...used].some(u=>u%cols===k%cols&&Math.abs(((u/cols)|0)-((k/cols)|0))<=1),free=slots.map((_,k)=>k).filter(k=>!used.has(k)&&!near(k));  // 同一欄相鄰兩列不同時出現，避免文字疊在一起
     if(!free.length){i--;await wait(300);continue}
-    const k=free[Math.random()*free.length|0],odd=i>=pool.length-2,el=document.createElement('div');
+    const k=free[Math.random()*free.length|0],odd=i>=THOUGHTS.length,el=document.createElement('div');
     used.add(k);el.className='tw';el.textContent=pool[i];
-    el.style.cssText=`left:${slots[k][0]+Math.random()*4-2}%;top:${slots[k][1]+Math.random()*3-1.5}%;font-size:${Math.min(innerWidth,900)*(odd?.07:.042+Math.random()*.026)}px`;
+    el.style.cssText=`max-width:${cols===3?18:30}%;left:${slots[k][0]+Math.random()*3-1.5}%;top:${slots[k][1]+Math.random()*3-1.5}%;font-size:${Math.min(innerWidth,900)*(odd?.052:.04+Math.random()*.02)}px`;
     box.append(el);
-    an(el,[{opacity:0,filter:'blur(7px)',transform:`translate(-50%,-50%) translateZ(${300+Math.random()*250}px)`},{opacity:1,offset:.25},{opacity:1,filter:'blur(0)',transform:'translate(-50%,-50%) translateZ(0)'}],{duration:1000,easing:'cubic-bezier(.5,0,.9,.6)'}).finished
-      .then(()=>wait(3000)).then(()=>an(el,[{opacity:1},{opacity:0}],{duration:700}).finished).then(()=>{el.remove();used.delete(k)});
-    await wait(i<4?1500:i<10?850:480);
+    an(el,[{opacity:0,filter:'blur(7px)',transform:`translate(-50%,-50%) translateZ(${300+Math.random()*250}px)`},{opacity:1,offset:.25},{opacity:1,filter:'blur(0)',transform:'translate(-50%,-50%) translateZ(0)'}],{duration:800,easing:'cubic-bezier(.5,0,.9,.6)'}).finished
+      .then(()=>wait(1900)).then(()=>an(el,[{opacity:1},{opacity:0}],{duration:500}).finished).then(()=>{el.remove();used.delete(k)});
+    await wait(i<4?1100:i<THOUGHTS.length?650:420);
   }
-  await wait(4800);
+  await wait(3600);
   if(tok===thTok)endTh();
 };
 $('#skip').onclick=endTh;
@@ -72,7 +72,7 @@ E[2]=async q=>{
   [c,d,st,b].forEach(clear);c.style.opacity=0;d.style.opacity=0;b.innerHTML='';
   st.style.opacity=q?1:0;
   if(!q){
-    for(const t of COPY.bang){const s=document.createElement('span');s.textContent=t;b.append(s);await an(s,[{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:150,easing:'cubic-bezier(.2,1.4,.4,1)'}).finished;await wait(CFG.bang)}
+    for(const t of COPY.bang){const s=document.createElement('span');s.textContent=t;s.style.fontSize=`min(clamp(3rem,18vw,6rem),${(88/[...t].length).toFixed(1)}vw)`;s.style.textAlign='center';b.append(s);await an(s,[{transform:'scale(2.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:150,easing:'cubic-bezier(.2,1.4,.4,1)'}).finished;await wait(CFG.bang+(t.length>6?500:0))}
     await an(b,[{opacity:1},{opacity:0}],{duration:200}).finished;b.innerHTML='';
     an(st,[{opacity:0},{opacity:1}],{duration:300});
   }
@@ -85,10 +85,11 @@ $('#n2').onclick=()=>{if(li<COPY.lines.length-1){li++;$('#t2').textContent=COPY.
 const shake=el=>an(el,[{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:240});
 function check(ids){let ok=true;ids.forEach(k=>{const el=$('#'+k),v=el.value.trim(),er=el.nextElementSibling;er.textContent=v?'':'這一欄還是空的，請先填寫。';if(!v){ok=false;shake(el)}});return ok}
 $('#f3').onsubmit=e=>{e.preventDefault();if(!check(['name','concept','purpose']))return;
-  G.idea={name:$('#name').value.trim(),concept:$('#concept').value.trim(),purpose:$('#purpose').value.trim(),execution:$('#execution').value.trim()};G.fresh=true;G.result=G.result2=null;go(4,'roll')};
+  G.idea={name:$('#name').value.trim(),concept:$('#concept').value.trim(),purpose:$('#purpose').value.trim(),execution:$('#execution').value.trim()};G.fresh=true;G.result=G.result2=null;G.appealed=false;G.appeal='';G.mode='';go(4,'roll')};
 /* 法庭：案件單由桌面物件變成填寫介面 */
 const sheet=$('#sheet'),dim=$('#dim'),f3=$('#f3');
-E[7]=()=>{[sheet,dim,f3].forEach(clear);sheet.hidden=false;f3.hidden=true;dim.style.display='none';delete sheet.dataset.b;$('#t7').textContent=COPY.look};
+E[7]=()=>{[sheet,dim,f3].forEach(clear);sheet.hidden=false;f3.hidden=true;dim.style.display='none';delete sheet.dataset.b;$('#t7').textContent=COPY.look;
+  if(G.reopen){G.reopen=false;sheet.hidden=true;f3.hidden=false;dim.style.display='block'}};
 sheet.onclick=async()=>{
   if(sheet.dataset.b)return;sheet.dataset.b=1;
   const r=sheet.getBoundingClientRect(),W=innerWidth,H=innerHeight,s=Math.min(W*.8/r.width,2.6);
@@ -121,7 +122,7 @@ function caseCard(x){
 }
 function render4(){
   const box=$('#res'),hero=$('#hero'),br=G.branch,R=G.result,h=`<h2>案件：${esc(G.idea.name)}</h2>`;
-  hero.classList.remove('bob');hero.src=ART[BRN[br]];$('#act').hidden=br==='short'||br==='error';
+  hero.classList.remove('bob');hero.src=ART[BRN[br]];$('#act').hidden=br==='short'||br==='error';$('#act2').hidden=false;
   if(br==='error'){$('#t4').textContent='無法取得案例資料。';
     box.innerHTML=h+'<article class="card"><h3>目前無法連線到案例資料庫</h3><p>請檢查網路後重試。這不代表你的點子沒有相似案例。</p><button class="btn" id="retry">重新審查</button></article>';
     $('#retry').onclick=()=>{G.fresh=true;E[4]()};return}
@@ -135,7 +136,7 @@ function render4(){
 E[4]=async()=>{
   if(!G.fresh)return;G.fresh=false;G.no=caseNo();
   const box=$('#res'),hero=$('#hero'),L=['翻閱檔案中…','比對關鍵字中…','天秤傾斜中…'];
-  hero.src=ART.review;hero.classList.add('bob');$('#act').hidden=true;$('#t4').textContent=COPY.wait;
+  hero.src=ART.review;hero.classList.add('bob');$('#act').hidden=true;$('#act2').hidden=true;$('#t4').textContent=COPY.wait;
   box.innerHTML='<div class="load"><div class="lamp"><i></i><i></i><i></i></div><p id="ld">'+L[0]+'</p></div>';
   const p=Data.load().catch(()=>null);
   for(let i=1;i<=L.length;i++){await wait(CFG.review/L.length);const e=$('#ld');if(e&&L[i])e.textContent=L[i]}
@@ -177,5 +178,11 @@ $('#f5').onsubmit=async e=>{e.preventDefault();if(!check(['diff']))return;
   G.appeal=$('#diff').value.trim();G.appealed=true;G.mode='verdict';if(G.data&&G.result)rerun();
   $('#f5').hidden=true;$('#l5').hidden=false;await wait(1600);E[5]()};
 $('#b5back').onclick=()=>go(4,'fade');
-$('#again').onclick=()=>{['name','concept','purpose','execution','diff'].forEach(k=>$('#'+k).value='');document.querySelectorAll('.err').forEach(e=>e.textContent='');
-  Object.assign(G,{idea:{},appeal:'',appealed:false,no:'',fresh:false,mode:'',branch:'found',result:null,result2:null,data:null});go(1,'fade')};
+function restart(){
+  ['name','concept','purpose','execution','diff'].forEach(k=>$('#'+k).value='');document.querySelectorAll('.err').forEach(e=>e.textContent='');
+  Object.assign(G,{idea:{},appeal:'',appealed:false,no:'',fresh:false,mode:'',branch:'found',result:null,result2:null,data:null,reopen:false});go(1,'fade');
+}
+$('#again').onclick=restart;
+$('#home').onclick=restart;                                   // 回到首頁（清空重來）
+$('#redo').onclick=()=>{G.reopen=true;go(7,'fade')};          // 保留已填內容，修改後重新審查
+

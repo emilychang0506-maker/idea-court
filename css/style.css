@@ -99,3 +99,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .note{color:var(--r);font-size:.85rem}
 .card ul{margin:4px 0 0;padding-left:1.2em}
 .card a{color:var(--b);font-weight:700}
+
+#act2{display:flex;gap:10px;padding-top:8px}#act2 .btn{flex:1}
+.btn.o{background:none;color:var(--w);border-color:rgba(244,239,229,.6)}
+input::placeholder,textarea::placeholder{color:rgba(32,35,41,.38)}
+#f3 textarea{min-height:96px}
