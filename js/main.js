@@ -116,8 +116,9 @@ function caseCard(x){
   return `<article class="card"><h3>${esc(c.title||'（未命名案例）')} <span class="sc">${x.total} 分</span></h3>
   <p class="src">作者／來源：${esc([c.author,c.source_platform].filter(Boolean).join('／')||'未註明')}　<a href="${safeUrl(c.url)}" target="_blank" rel="noopener noreferrer">查看原始作品</a></p>
   <div class="tags">${[c.category,...(c.tags||[])].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  ${c.summary?`<p>${esc(c.summary)}</p>`:''}
   <b>相似處（命中的關鍵字）</b><ul>${sim||'<li>沒有命中的關鍵字</li>'}</ul>
-  <b>差異處（案例有、但你的內容沒提到的部分）</b><ul>${info}${miss.length?`<li>未命中的關鍵字：${miss.join('、')}</li>`:''}${info||miss.length?'':'<li>案例沒有填寫更多資料</li>'}</ul>
+  <b>差異處（案例有、但你的內容沒提到的部分）</b><ul>${info}${miss.length?`<li>未命中的關鍵字：${miss.join('、')}</li>`:''}${info||miss.length?'':'<li>沒有可比較的更多資料</li>'}</ul>
   ${x.flags.map(f=>`<p class="note">⚠ ${esc(f)}</p>`).join('')}</article>`;
 }
 function render4(){
