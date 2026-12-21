@@ -2,6 +2,7 @@
 const SB={URL:'https://dpconsemjxxbabqsytqo.supabase.co',KEY:'sb_publishable_cy6LOezTpR-meGQ00Xahew_5F6g3K-t'};
 /* ===== 設定：轉場與時間（之後調整這裡） ===== */
 const CFG={
+  thoughts:{regular:11},                       // 內心聲音：一般思緒顯示幾句（越少越短；歇後語一律全部出現）
   bang:420,                                   // 「磅」之間的間隔 ms
   enter:{dur:750},                            // 角色登場
   zoom:{dur:420,scale:4.5,origin:'28% 80%',easing:'cubic-bezier(.85,0,.95,.45)'},   // Crash Zoom

@@ -49,19 +49,19 @@ E[6]=async()=>{
   const tok=++thTok,box=sc(6),cols=innerWidth>700?3:2,slots=[],used=new Set();
   box.querySelectorAll('.tw').forEach(e=>e.remove());
   for(let r=0;r<6;r++)for(let c=0;c<cols;c++)slots.push([16+(c+.5)/cols*68,(r+.7)/6.4*100]);
-  const shuf=a=>[...a].sort(()=>Math.random()-.5),pool=shuf(THOUGHTS).concat(shuf(PUNCH));
+  const shuf=a=>[...a].sort(()=>Math.random()-.5),pool=shuf(THOUGHTS).slice(0,CFG.thoughts.regular).concat(shuf(PUNCH)),nReg=Math.min(CFG.thoughts.regular,THOUGHTS.length);
   for(let i=0;i<pool.length&&tok===thTok;i++){
     const near=k=>[...used].some(u=>u%cols===k%cols&&Math.abs(((u/cols)|0)-((k/cols)|0))<=1),free=slots.map((_,k)=>k).filter(k=>!used.has(k)&&!near(k));  // 同一欄相鄰兩列不同時出現，避免文字疊在一起
     if(!free.length){i--;await wait(300);continue}
-    const k=free[Math.random()*free.length|0],odd=i>=THOUGHTS.length,el=document.createElement('div');
+    const k=free[Math.random()*free.length|0],odd=i>=nReg,el=document.createElement('div');
     used.add(k);el.className='tw';el.textContent=pool[i];
     el.style.cssText=`max-width:${cols===3?18:30}%;left:${slots[k][0]+Math.random()*3-1.5}%;top:${slots[k][1]+Math.random()*3-1.5}%;font-size:${Math.min(innerWidth,900)*(odd?.052:.04+Math.random()*.02)}px`;
     box.append(el);
     an(el,[{opacity:0,filter:'blur(7px)',transform:`translate(-50%,-50%) translateZ(${300+Math.random()*250}px)`},{opacity:1,offset:.25},{opacity:1,filter:'blur(0)',transform:'translate(-50%,-50%) translateZ(0)'}],{duration:800,easing:'cubic-bezier(.5,0,.9,.6)'}).finished
       .then(()=>wait(1900)).then(()=>an(el,[{opacity:1},{opacity:0}],{duration:500}).finished).then(()=>{el.remove();used.delete(k)});
-    await wait(i<4?1100:i<THOUGHTS.length?650:420);
+    await wait(i<4?1000:i<nReg?550:400);
   }
-  await wait(3600);
+  await wait(3300);
   if(tok===thTok)endTh();
 };
 $('#skip').onclick=endTh;
@@ -108,6 +108,15 @@ const caseNo=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`IC-${
 const BRN={found:'win',none:'lose',short:'review',error:'review'},DLN={topic:'主題',concept:'核心概念',purpose:'目的',execution:'執行方式'};
 const branchOf=r=>r.state==='high'||r.state==='partial'?'found':r.state==='none'?'none':'short';
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?esc(u):'#';
+const lv=t=>{const th=G.data.set.thresholds;return t>=th.high?'高度相似':t>=th.partial?'部分相似':'相似度偏低'};
+function noneCard(){
+  const n=G.data?G.data.cases.length:0;
+  return `<article class="card"><h3>目前資料庫未找到足夠相似的案例 <span class="sc">— 分</span></h3>
+  <p class="src">審查範圍：資料庫已發布的 ${n} 筆案例</p>
+  <div class="tags"><span>未找到足夠相似</span></div>
+  <b>相似處（命中的關鍵字）</b><ul><li>沒有足夠命中的關鍵字</li></ul>
+  <b>差異處／說明</b><ul><li>這不代表此點子在全世界都沒有出現過，只代表目前資料庫沒有足夠相似的紀錄。</li><li>想更準確，可以補充「核心概念」與「預計怎麼做」，再按「修改後重新審查」。</li></ul></article>`;
+}
 function caseCard(x){
   const c=x.case,hit=d=>x.dims[d].hits;
   const sim=Matcher.DIMS.filter(d=>hit(d).length).map(d=>`<li>${DLN[d]}：${hit(d).map(esc).join('、')}</li>`).join('');
@@ -115,7 +124,7 @@ function caseCard(x){
   const info=[['核心概念',c.core_concept],['執行方式',c.execution],['使用媒介',c.medium],['互動方式',c.interaction]].filter(a=>a[1]).map(a=>`<li>${a[0]}：${esc(a[1])}</li>`).join('');
   return `<article class="card"><h3>${esc(c.title||'（未命名案例）')} <span class="sc">${x.total} 分</span></h3>
   <p class="src">作者／來源：${esc([c.author,c.source_platform].filter(Boolean).join('／')||'未註明')}　<a href="${safeUrl(c.url)}" target="_blank" rel="noopener noreferrer">查看原始作品</a></p>
-  <div class="tags">${[c.category,...(c.tags||[])].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+  <div class="tags">${[lv(x.total),c.category,...(c.tags||[])].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>
   ${c.summary?`<p>${esc(c.summary)}</p>`:''}
   <b>相似處（命中的關鍵字）</b><ul>${sim||'<li>沒有命中的關鍵字</li>'}</ul>
   <b>差異處（案例有、但你的內容沒提到的部分）</b><ul>${info}${miss.length?`<li>未命中的關鍵字：${miss.join('、')}</li>`:''}${info||miss.length?'':'<li>沒有可比較的更多資料</li>'}</ul>
@@ -129,8 +138,10 @@ function render4(){
     $('#retry').onclick=()=>{G.fresh=true;E[4]()};return}
   if(br==='found'){$('#t4').textContent=`審查結果：找到${R.state==='high'?'高度':'部分'}相似的案例。是否上訴？`;
     box.innerHTML=h+'<p class="demo">依關鍵字比對與後台設定的權重計算，分數僅供參考，不代表系統理解了你的創意。以下是最相關的案例。</p>'+R.results.slice(0,3).map(caseCard).join('')}
-  else if(br==='none'){$('#t4').textContent='審查結果：目前未找到足夠相似的案例。是否上訴？';
-    box.innerHTML=h+'<article class="card"><h3>目前資料庫未找到足夠相似的案例。</h3><p>這不代表此點子在全世界都沒有出現過，只代表目前資料庫沒有足夠相似的紀錄。</p></article>'}
+  else if(br==='none'){
+    const near=R.results.filter(x=>x.total>=Matcher.LOW&&!x.weak).slice(0,3);
+    $('#t4').textContent=near.length?'審查結果：沒有足夠相似的案例，但有相似度偏低的參考。是否上訴？':'審查結果：目前未找到足夠相似的案例。是否上訴？';
+    box.innerHTML=h+'<p class="demo">依關鍵字比對與後台設定的權重計算，分數僅供參考，不代表系統理解了你的創意。</p>'+noneCard()+(near.length?'<p class="demo">以下是最接近的案例，<b>相似度偏低，僅供參考</b>。</p>'+near.map(caseCard).join(''):'')}
   else{$('#t4').textContent='審查結果：資料不足，無法判斷。';
     box.innerHTML=h+`<article class="card"><h3>資料不足，無法判斷</h3><p>${esc(R.reason)}</p></article>`}
 }
@@ -159,7 +170,8 @@ const vb=()=>{
   let s=`<h4>初步審查摘要</h4><p>${LB[R.state]}${R.results.length&&R.state!=='insufficient'?`（最高 ${R.results[0].total} 分）`:''}。${esc(R.reason||'')}</p>`;
   if(G.result2)s+=`<p>上訴後重新比對：${LB[F.state]}${F.results.length&&F.state!=='insufficient'?`（最高 ${F.results[0].total} 分）`:''}。</p>`;
   if(br==='found')s+='<h4>相似處與差異</h4><ul>'+F.results.slice(0,3).map(x=>`<li>${esc(x.case.title||x.case.url)}（${x.total} 分）　相似：${Matcher.DIMS.filter(d=>x.dims[d].hits.length).map(d=>DLN[d]+'—'+x.dims[d].hits.map(esc).join('、')).join('；')||'—'}　<a href="${safeUrl(x.case.url)}" target="_blank" rel="noopener noreferrer">原始作品</a></li>`).join('')+'</ul>';
-  else if(br==='none')s+='<p>目前資料庫未找到足夠相似的案例。這不代表此點子在全世界都沒有出現過。</p>';
+  else if(br==='none'){const nr=F.results.filter(x=>x.total>=Matcher.LOW).slice(0,3);
+    s+='<p>目前資料庫未找到足夠相似的案例。這不代表此點子在全世界都沒有出現過。</p>'+(nr.length?'<h4>最接近的案例（相似度偏低，僅供參考）</h4><ul>'+nr.map(x=>`<li>${esc(x.case.title||x.case.url)}（${x.total} 分）　<a href="${safeUrl(x.case.url)}" target="_blank" rel="noopener noreferrer">原始作品</a></li>`).join('')+'</ul>':'')}
   return s;
 };
 E[5]=async()=>{
